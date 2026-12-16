@@ -30,6 +30,7 @@ ANIMALS = [
     ("leopard_01", "Panthera pardus"),
     ("leopard_night_02", "Panthera pardus"),
     ("tiger_cub", "Panthera tigris"),
+    ("none_dog_02", "Canis familiaris"),
 ]
 ONE_ANIMAL = {"elephant_01"}  # keep only the largest shape
 
