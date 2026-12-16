@@ -67,18 +67,71 @@ html.lenis-on { scroll-behavior: auto; }
 .miss { padding: clamp(80px, 14vw, 200px) 16px; text-align: center; overflow: clip; }
 .miss h2 { max-width: 14ch; margin-inline: auto; }
 
-/* Finale */
-.finale { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; padding: 160px 16px; overflow: hidden; }
-#orbit { position: absolute; inset: 24px 8px; pointer-events: none; }
+/* Field sheets */
+.card { display: flex; flex-direction: column; }
+.card dl { margin-top: 12px; font-size: 0.9rem; }
+.card dl div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 7px; border-bottom: 1px dashed var(--line); }
+.card dt, .card-last dt { color: var(--slate); }
+.card dd em { display: inline; margin: 0; }
+.chip { background: var(--accent); border-radius: 99px; padding: 2px 12px; font-weight: 700; }
+.card footer { display: flex; justify-content: space-between; gap: 12px; margin: auto -20px -20px; padding: 12px 20px; border-top: 2px dashed var(--line); font-size: 0.8rem; font-weight: 700; }
+.card p { margin-bottom: 16px; }
+.card footer em { margin: 0; font-weight: 400; }
+
+/* Evidence: big number beside a chart */
+.proof { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: center; margin-top: 32px; }
+.proof .score { margin-top: 0; font-size: clamp(7rem, 16vw, 15rem); }
+.proof > div > p { text-align: center; margin: 16px auto 0; color: var(--slate); }
+.chartbox { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+.chartbox h3 { font-size: 1.6rem; }
+.chartbox h3 > span { color: var(--green); }
+.chartbox svg { width: 100%; height: auto; margin-block: 16px; font: 700 12px var(--text); fill: var(--slate); }
+.chartbox .grid { stroke: var(--line); fill: none; }
+.chartbox .line { fill: none; stroke: var(--green); stroke-width: 3; stroke-linejoin: round; }
+.chartbox .mark { stroke: var(--alarm); stroke-width: 2; stroke-dasharray: 5 5; fill: none; }
+.chartbox .warn { fill: #b5371f; }
+.chartbox figcaption { font-size: 0.85rem; color: var(--slate); }
+
+/* Three-stage rows and comparison bars */
+.sub-head { font-size: clamp(2rem, 4.5vw, 3.5rem); margin-top: clamp(64px, 9vw, 128px); }
+.stage3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.stage3 i { height: 10px; border-radius: 8px; background: rgb(15 49 99 / 0.12); }
+.stage3 i.on { background: var(--green); }
+.labels { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 8px; font-size: 0.8rem; color: var(--slate); }
+.labels span:nth-child(2) { text-align: center; }
+.labels span:nth-child(3) { text-align: right; }
+.bars { margin-top: 32px; }
+.bars li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 24px; align-items: center; padding-block: 16px; }
+.bars b { font: 700 2.5rem var(--head); text-align: right; }
+.bars .meter { height: 26px; border-radius: 4px; }
+.bars .meter i { border-right: 4px solid var(--navy); }
+.bars span { display: block; margin-top: 6px; font-weight: 700; text-transform: uppercase; font-size: 0.9rem; }
+
+/* Ending: two columns, with the footer built in */
+.finale { position: relative; padding: 160px 16px 48px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 140px; }
+#orbit { position: absolute; inset: 24px 8px auto; height: 900px; pointer-events: none; }
 #orbit img { position: absolute; left: 0; top: 0; object-fit: contain; filter: drop-shadow(0 14px 18px rgb(5 15 31 / 0.5)); }
-.card-last { position: relative; width: min(640px, 100%); background: var(--paper); color: var(--navy); border-radius: var(--radius); padding: clamp(24px, 5vw, 48px); }
-.card-last h2 { font-size: clamp(2.25rem, 5vw, 3.75rem); }
-.card-last h2 > span:not(.word-box) { color: var(--green); }
-.card-last p { margin-top: 16px; color: var(--slate); }
-.card-last pre { margin-top: 20px; background: var(--deep); color: var(--ice); border-radius: var(--radius); padding: 16px; overflow-x: auto; font-size: 0.85rem; line-height: 1.7; }
-.card-last .button { margin-top: 24px; }
+.card-last { position: relative; width: min(960px, 100%); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); background: var(--paper); color: var(--navy); border-radius: var(--radius); overflow: hidden; margin-top: 48px; }
+.card-last aside { background: var(--deep); color: var(--ice); padding: clamp(24px, 4vw, 40px); }
+.card-last h2 { font-size: clamp(2rem, 4vw, 3.25rem); }
+.card-last h2 > span:not(.word-box) { color: var(--lime); }
+.card-last aside p { margin-top: 16px; color: var(--mist); }
+.card-last dl { margin-top: 24px; font-size: 0.9rem; }
+.card-last dl div { padding-block: 10px; border-top: 1px solid rgb(197 212 232 / 0.2); }
+.card-last dt { color: var(--lime); font-weight: 700; }
+.how-to { padding: clamp(24px, 4vw, 40px); }
+.how-to li { margin-bottom: 20px; font-weight: 700; }
+.how-to b { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--lime); margin-right: 8px; font-size: 0.8rem; }
+.how-to pre { margin-top: 8px; background: var(--deep); color: var(--ice); border-radius: var(--radius); padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8rem; font-weight: 400; }
+.finale footer { position: relative; width: min(1240px, 100%); padding: 0; border: 0; border-top: 1px solid rgb(197 212 232 / 0.25); padding-top: 32px; }
+.pin-cards .plate { height: 160px; margin-block: 10px; }
+.pin-cards .plate img { max-height: 140px; }
+.pin-cards .animals .sub { margin-top: 8px; }
 
 @media (max-width: 960px) {
+  .proof, .card-last { grid-template-columns: minmax(0, 1fr); }
+  .bars li { grid-template-columns: 72px minmax(0, 1fr); gap: 16px; }
+  .bars b { font-size: 1.6rem; }
   .claim { grid-template-columns: minmax(0, 1fr); }
   .claim figure { max-width: 240px; justify-self: center; }
   .how-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }

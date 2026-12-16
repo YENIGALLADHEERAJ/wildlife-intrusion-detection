@@ -161,10 +161,25 @@
   <section id="results" class="results">
     <h2>What it got <span>wrong, too</span></h2>
     <p class="sub">40 openly licensed photos and clips: 23 with a listed animal, 17 without. A small set, so read it as a demo, not a benchmark.</p>
-    <div class="score" aria-label="18 of 23"><span id="score-n">18</span><sup>of 23</sup></div>
-    <p>listed animals named correctly.</p>
+    <div class="proof">
+      <div>
+        <div class="score" aria-label="18 of 23"><span id="score-n">18</span><sup>of 23</sup></div>
+        <p>listed animals named correctly. Another 3 raised only "unidentified animal", 2 were missed, and 2 of 17 files with no listed animal gave a false alarm.</p>
+      </div>
+      <figure class="chartbox">
+        <h3>Wild boar clip: <span>boxes found over time.</span></h3>
+        <svg id="chart" viewBox="0 0 560 285" role="img" aria-label="Number of wild boar boxes found through the 12 second clip; the warning is raised after about 1 second"></svg>
+        <figcaption>Real model output, checked four times a second for this chart. The live program checks about once every 2 seconds.</figcaption>
+      </figure>
+    </div>
+
+    <h3 class="sub-head">How far each animal got</h3>
     <ul class="rows" id="rows"></ul>
+
+    <h3 class="sub-head">Which animals it names best</h3>
+    <ul class="bars" id="bars"></ul>
   </section>
+
   <section class="miss" aria-label="Its limit">
     <h2 id="miss">It can still miss a leopard.</h2>
   </section>
@@ -172,25 +187,36 @@
   <section class="finale navy" id="run" aria-label="Run it yourself">
     <div id="orbit" aria-hidden="true"></div>
     <div class="card-last">
-      <h2>Run it on <span>your own camera.</span></h2>
-      <p>The code is public. It needs Windows, Python and no graphics card.</p>
-      <pre>pip install -r requirements.txt
-python -m wildlife.app 0</pre>
-      <a class="button lime" href="https://github.com/YENIGALLADHEERAJ/wildlife-intrusion-detection">Open the code ↘</a>
+      <aside>
+        <p class="kicker">Try it yourself</p>
+        <h2>Run it on <span>your own camera.</span></h2>
+        <p>The code is public. It needs Windows, Python and no graphics card.</p>
+        <dl>
+          <div><dt>Model</dt><dd>MegaDetector and SpeciesNet, pretrained</dd></div>
+          <div><dt>Watches for</dt><dd>elephant, wild boar, monkey, deer, bear, leopard, tiger</dd></div>
+        </dl>
+      </aside>
+      <div class="how-to">
+        <ol>
+          <li><b>1</b> Get the code<pre>git clone https://github.com/YENIGALLADHEERAJ/wildlife-intrusion-detection</pre></li>
+          <li><b>2</b> Install<pre>pip install -r requirements.txt</pre></li>
+          <li><b>3</b> Start watching<pre>python -m wildlife.app 0</pre></li>
+        </ol>
+        <a class="button lime" href="https://github.com/YENIGALLADHEERAJ/wildlife-intrusion-detection">Open the code ↘</a>
+      </div>
     </div>
+    <footer>
+      <p class="huge">night watch</p>
+      <p>A course project. The webcam mode has not yet been tested on a real camera. Some animals on this page are decoration: the system watches only for the seven listed. Layout style inspired by simetra.bio; not affiliated.</p>
+      <h2 id="credits-title">Credits</h2>
+      <p>Photos and clips from Wikimedia Commons, resized, re-encoded or cut out. Cut-outs keep the licence of their photo.</p>
+      <details>
+        <summary>Show all credits</summary>
+        <ul id="credits"></ul>
+      </details>
+    </footer>
   </section>
 </main>
-
-<footer class="navy">
-  <p class="huge">night watch</p>
-  <p>A course project. The webcam mode has not yet been tested on a real camera. Layout style inspired by simetra.bio; not affiliated.</p>
-  <h2 id="credits-title">Credits</h2>
-  <p>Photos and clips from Wikimedia Commons, resized, re-encoded or cut out. Cut-outs keep the licence of their photo.</p>
-  <details>
-    <summary>Show all credits</summary>
-    <ul id="credits"></ul>
-  </details>
-</footer>
 
 <noscript><p class="noscript">The animals and replay need JavaScript.</p></noscript>
 <script src="data.js"></script>

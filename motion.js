@@ -298,7 +298,7 @@
       scrollTrigger: { trigger: panel, start: "top bottom", end: "top 25%", scrub: true },
     });
   }
-  for (const heading of document.querySelectorAll("main h2:not(#miss)")) {
+  for (const heading of document.querySelectorAll("main h2:not(#miss, .finale footer h2)")) {
     gsap.from(heading, { y: 80, autoAlpha: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: heading, start: "top 90%" } });
   }
   for (const line of document.querySelectorAll("[data-wipe]")) {
@@ -332,6 +332,15 @@
   });
   for (const bar of document.querySelectorAll(".meter i")) {
     gsap.from(bar, { scaleX: 0, transformOrigin: "left", duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: bar, start: "top 90%" } });
+  }
+
+  const line = document.querySelector("#chart .line");
+  if (line) {
+    const length = line.getTotalLength();
+    gsap.fromTo(line, { strokeDasharray: length, strokeDashoffset: length }, {
+      strokeDashoffset: 0, ease: "none",
+      scrollTrigger: { trigger: "#chart", start: "top 80%", end: "bottom 55%", scrub: 1 },
+    });
   }
 
   /* "It can still miss a leopard": scattered letters come together. */
