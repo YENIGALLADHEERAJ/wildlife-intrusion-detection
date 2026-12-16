@@ -6,7 +6,7 @@ includes MegaDetector). No model is trained here.
 
 Website: https://yenigalladheeraj.github.io/wildlife-intrusion-detection/
 (replays real model output). It is served from the `gh-pages` branch. To update
-it, run `python export_site.py`, then commit in the `site` folder and push it to
+it, run `python export_site.py` and `python export_cutouts.py`, then commit in the `site` folder and push it to
 that branch.
 
 ## Setup (Windows, CPU is enough)

@@ -44,3 +44,4 @@ All from Wikimedia Commons; each page names the author.
 | wild_boar_01.jpg | https://commons.wikimedia.org/wiki/File:Bachyn%C4%9B_se_selaty.jpg | CC BY-SA 4.0 |
 | wild_boar_02.jpg | https://commons.wikimedia.org/wiki/File:Bachyn%C4%9B.jpg | CC BY-SA 4.0 |
 | wild_boar_03.jpg | https://commons.wikimedia.org/wiki/File:Dzik_na_Czerwonych_Makach_w_Krakowie,_20241127_1058_2793.jpg | CC BY 4.0 |
+| tiger_cub.jpg | https://commons.wikimedia.org/wiki/File:08-2011_-_Panthera_tigris_tigris._Lanzarote_-_Spain_-_TP08.jpg | CC BY-SA 3.0 |

@@ -2,3 +2,4 @@ speciesnet==5.0.6
 opencv-python
 pytest
 imageio-ffmpeg  # only for export_site.py
+rembg[cpu]  # only for export_cutouts.py
