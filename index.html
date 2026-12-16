@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Watch: wildlife intrusion detection</title>
+<meta name="description" content="A course project that spots wild animals near farms and homes with a pretrained model and raises an alert.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%23bdee63'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#replay">Skip to the replay</a>
+<header class="top">
+  <a class="brand" href="#"><span class="lens" aria-hidden="true"></span>Night Watch</a>
+  <nav aria-label="Sections">
+    <a href="#replay">Replay</a>
+    <a href="#results">Results</a>
+    <a href="#how">How it works</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Something is at the&nbsp;fence.</h1>
+    <div class="lede">
+      <p>A camera watches the edge of a farm. A pretrained model finds wild animals, names them and raises an alert. No model was trained for this project.</p>
+      <a class="button" href="#replay">Try the replay</a>
+    </div>
+    <div class="stage" id="hero-stage"></div>
+    <p class="caption" id="hero-caption"></p>
+  </section>
+
+  <section id="replay" class="replay">
+    <div class="head">
+      <h2>Pick what the camera sees</h2>
+      <p>These are real outputs of the model, computed beforehand on a CPU and replayed here. You can't upload your own photo on this page.</p>
+    </div>
+    <div class="console">
+      <div class="view">
+        <div class="stage" id="stage"></div>
+        <p class="verdict" id="verdict" role="status"></p>
+        <div class="controls">
+          <button type="button" id="pause">Pause</button>
+          <button type="button" id="sound" aria-pressed="false">Siren off</button>
+          <a id="credit" target="_blank" rel="noopener"></a>
+        </div>
+      </div>
+      <aside class="log" aria-labelledby="log-title">
+        <h3 id="log-title">Alert log</h3>
+        <p id="log-empty">No alerts yet. Pick the leopard or the tiger.</p>
+        <ol id="log"></ol>
+      </aside>
+    </div>
+    <div class="strip" id="strip" role="group" aria-label="Sample photos and clips"></div>
+  </section>
+
+  <section id="results" class="results">
+    <div class="head">
+      <h2>What it got wrong, too</h2>
+      <p>Measured on 40 openly licensed photos and clips. Each square is one file. It's a small set, so read it as a demo, not a benchmark.</p>
+    </div>
+    <div class="tally" id="tally" aria-hidden="true"></div>
+    <dl class="legend">
+      <div class="correct"><dt>18</dt><dd>listed animal named correctly</dd></div>
+      <div class="unnamed"><dt>3</dt><dd>alerted only as "unidentified animal"</dd></div>
+      <div class="missed"><dt>2</dt><dd>listed animal missed (both daytime leopards)</dd></div>
+      <div class="false"><dt>2</dt><dd>false alarms</dd></div>
+      <div class="quiet"><dt>15</dt><dd>nothing to report, stayed quiet</dd></div>
+    </dl>
+  </section>
+
+  <section id="how" class="how">
+    <h2>From camera to siren</h2>
+    <ol class="pipeline">
+      <li><h3>Look</h3><p>A webcam, video or photo. About one frame a second is checked; on this CPU each takes about 1.8 seconds.</p></li>
+      <li><h3>Find</h3><p>MegaDetector draws a box around each animal and tells animals apart from people and vehicles.</p></li>
+      <li><h3>Name</h3><p>SpeciesNet names the species. If it can't, the alert says "unidentified animal".</p></li>
+      <li><h3>Confirm</h3><p>In video, the animal must show up in 2 of the last 3 checks. The same alert then waits 60 seconds.</p></li>
+      <li><h3>Warn</h3><p>A red banner, a siren, a saved snapshot and a line in the log.</p></li>
+    </ol>
+    <p class="watch">Watch list: elephant, wild boar, monkey, deer, bear, leopard, tiger. People, pets and livestock are ignored when the model recognises them.</p>
+  </section>
+</main>
+
+<footer>
+  <p>A course project. The webcam mode has not yet been tested on a real camera. The hero clip is brightened on screen; boxes in clips update four times a second here.</p>
+  <details>
+    <summary>Photo and video credits</summary>
+    <p>From Wikimedia Commons, resized or re-encoded.</p>
+    <ul id="credits"></ul>
+  </details>
+</footer>
+
+<noscript><p class="noscript">The replay needs JavaScript.</p></noscript>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
