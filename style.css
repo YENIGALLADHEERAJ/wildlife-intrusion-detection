@@ -117,7 +117,7 @@ h1 span { display: block; color: var(--lime); }
 .card header { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .card header span + span { color: var(--slate); font-weight: 400; }
 .plate { height: 230px; margin-block: 16px; border: 1px solid var(--line); display: grid; place-items: center; background: #fff repeating-linear-gradient(0deg, transparent 0 23px, var(--line) 23px 24px); background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 24px 24px; }
-.plate img { max-width: 85%; max-height: 200px; filter: drop-shadow(0 10px 10px rgb(15 49 99 / 0.25)); }
+.plate img { width: auto; height: auto; max-width: 85%; max-height: 200px; filter: drop-shadow(0 10px 10px rgb(15 49 99 / 0.25)); }
 .card h3 { font-size: 2.3rem; }
 .card em { display: block; color: var(--green); margin-top: 4px; }
 .card p { margin-top: 12px; color: var(--slate); font-size: 0.95rem; }
