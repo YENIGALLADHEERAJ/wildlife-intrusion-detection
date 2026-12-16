@@ -1,0 +1,6 @@
+samples/*
+!samples/SOURCES.md
+!samples/expected.csv
+alerts/
+__pycache__/
+.superpowers/
