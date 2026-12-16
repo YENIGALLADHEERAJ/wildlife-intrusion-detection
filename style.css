@@ -30,13 +30,13 @@ body {
 }
 h1, h2, h3, .word, .huge { font-family: var(--head); font-weight: 700; text-transform: uppercase; letter-spacing: -0.04em; line-height: 0.92; text-wrap: balance; }
 h2 { font-size: clamp(2.75rem, 7.6vw, 6.5rem); }
-h2 span { color: var(--green); }
+h2 > span:not(.word-box) { color: var(--green); }
 a { color: inherit; }
 ol, ul { list-style: none; }
 button { font: inherit; }
 :focus-visible { outline: 3px solid var(--alarm); outline-offset: 2px; }
 .navy { background: var(--navy); color: var(--ice); }
-.navy h2 span { color: var(--lime); }
+.navy h2 > span:not(.word-box) { color: var(--lime); }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 16px; top: 80px; z-index: 30; background: var(--paper); color: var(--navy); padding: 12px; }
 
@@ -68,7 +68,7 @@ button { font: inherit; }
 .mark .pupil { fill: var(--lime); stroke: none; }
 .word { font-size: clamp(2rem, 4.6vw, 3.75rem); text-transform: none; margin-top: -12px; }
 h1 { font-size: clamp(2.9rem, 7.4vw, 7rem); }
-h1 span { display: block; color: var(--lime); }
+h1 > span:not(.word-box) { display: block; color: var(--lime); }
 .hero-copy > p:not(.word) { color: var(--mist); font-size: clamp(1.05rem, 1.5vw, 1.35rem); }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .button { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: var(--radius); border: 1px solid transparent; text-decoration: none; text-transform: uppercase; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.04em; cursor: pointer; transition: transform 160ms var(--ease); }

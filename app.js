@@ -145,12 +145,15 @@ function leaf(index) {
   return `<svg viewBox="-40 0 180 120">${blades}</svg>`;
 }
 
-// reach: how far out (fraction of the half-screen), size in px on a wide screen, speed in radians a second
+// reach: how far out (fraction of the half-screen), size as a fraction of the screen's shorter side,
+// speed in radians a second
 const RINGS = [
-  { reach: 1.04, size: 190, speed: 0.022, plants: true, count: 14 },
-  { reach: 0.93, size: 190, speed: 0.045, count: 9 },
-  { reach: 0.7, size: 130, speed: -0.03, count: 7 },
+  { reach: 0.8, size: 0.17, speed: 0.032, count: 7 },
+  { reach: 0.98, size: 0.25, speed: -0.024, count: 8 },
+  { reach: 1.12, size: 0.3, speed: 0.017, plants: true, count: 14 },
+  { reach: 1.24, size: 0.34, speed: -0.012, count: 9 },
 ];
+const heroSpread = { value: 1 };
 const ORDER = ["deer_01", "bear_01", "monkey_03", "leopard_night_02", "wild_boar_03", "tiger_cub",
   "elephant_01", "monkey_02", "leopard_01", "deer_03", "wild_boar_01", "bear_03"];
 
@@ -178,9 +181,10 @@ let height = 0;
 function resize() {
   width = hero.clientWidth;
   height = hero.clientHeight;
-  const scale = Math.min(1, Math.max(0.46, width / 1500));
+  // A phone screen is tall and narrow, so size from the width with a little extra.
+  const base = Math.min(height, width * 1.25);
   for (const p of pieces) {
-    p.size = p.ring.size * p.vary * scale;
+    p.size = p.ring.size * p.vary * base;
     p.node.style.width = p.node.style.height = `${p.size}px`;
   }
 }
@@ -189,8 +193,8 @@ function resize() {
 function home(p) {
   const bend = (v) => Math.sign(v) * Math.abs(v) ** 0.7;
   return [
-    width / 2 + bend(Math.cos(p.angle)) * (width / 2) * p.ring.reach - p.size / 2,
-    height / 2 + bend(Math.sin(p.angle)) * (height / 2) * p.ring.reach - p.size / 2,
+    width / 2 + bend(Math.cos(p.angle)) * (width / 2) * p.ring.reach * heroSpread.value - p.size / 2,
+    height / 2 + bend(Math.sin(p.angle)) * (height / 2) * p.ring.reach * heroSpread.value - p.size / 2,
   ];
 }
 
@@ -234,7 +238,7 @@ function place(p, dt) {
 
 function lift(p) {
   Object.assign(p, { free: true, x: p.atX, y: p.atY, vx: 0, vy: 0, turn: 0, spin: 0, age: 0, still: 0, back: 0 });
-  p.node.style.zIndex = 6; // above the headline while it flies
+  p.node.style.zIndex = 9; // above the headline while it flies
 }
 
 function toss(p) {

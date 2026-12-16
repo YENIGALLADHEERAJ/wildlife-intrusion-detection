@@ -1,0 +1,92 @@
+/* Styles for the intro, scroll effects and the sections they animate. */
+html.lenis-on { scroll-behavior: auto; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Headline sits above the bigger animals, with its own soft shade. */
+.hero::after { display: none; }
+.hero-copy { z-index: 8; isolation: isolate; }
+.hero-copy::before { content: ""; position: absolute; z-index: -1; inset: -4% -28%; background: radial-gradient(closest-side, rgb(5 15 31 / 0.94), rgb(5 15 31 / 0.66) 55%, transparent); }
+.scroll, .still { z-index: 9; }
+.tag { z-index: 25; }
+.word-box { display: inline-block; white-space: nowrap; overflow: clip; padding-block: 0.04em; margin-block: -0.04em; vertical-align: top; }
+.char { display: inline-block; }
+#miss .word-box { overflow: visible; }
+
+.progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--lime); transform: scaleX(0); transform-origin: left; }
+.bar nav button { justify-self: stretch; padding: 12px; font-size: 0.9rem; justify-content: flex-start; min-height: 44px; }
+
+/* Intro film */
+.film { position: fixed; inset: 0; z-index: 40; background: var(--deep); color: var(--ice); display: grid; place-items: center; text-align: center; }
+.film[hidden] { display: none; }
+.film .skip-film { position: absolute; top: 16px; right: 16px; z-index: 2; }
+.intro-stage { position: absolute; inset: 72px 16px 24px; display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto; grid-template-columns: minmax(0, 1fr); gap: 16px; justify-items: center; }
+#intro-dots { width: min(900px, 100%); height: 100%; min-height: 0; }
+#intro-cap { font: italic 400 clamp(1.3rem, 2.6vw, 2rem) var(--text); min-height: 1.6em; }
+.axis { position: relative; width: min(720px, 100%); display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgb(197 212 232 / 0.3); padding-top: 12px; font-weight: 700; font-size: 0.85rem; color: rgb(197 212 232 / 0.4); }
+.axis li.on { color: var(--lime); }
+.axis .head { position: absolute; left: 0; right: 0; top: -2px; height: 3px; background: var(--lime); transform: scaleX(0); transform-origin: left; }
+.clock { font: 700 clamp(2.5rem, 6vw, 4.5rem) var(--head); font-variant-numeric: tabular-nums; line-height: 1; }
+.clock small { display: block; font: 400 0.9rem var(--text); color: var(--mist); margin-top: 4px; }
+#intro-end { visibility: hidden; display: grid; justify-items: center; gap: 24px; padding: 16px; }
+#intro-end p { font: 700 clamp(2.5rem, 7vw, 6rem) var(--head); text-transform: uppercase; letter-spacing: -0.04em; line-height: 1; }
+.rise { display: inline-block; overflow: clip; vertical-align: top; padding-block: 0.04em; }
+.rise span { display: inline-block; }
+
+/* Big claims */
+.claims { width: min(1240px, 100% - 32px); margin-inline: auto; padding-block: clamp(32px, 6vw, 80px); }
+.claim { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 32px; align-items: center; padding-block: clamp(32px, 6vw, 72px); border-top: 1px solid var(--line); }
+.claim p { font: 700 clamp(2rem, 5vw, 4.25rem)/1 var(--head); text-transform: uppercase; letter-spacing: -0.035em; max-width: 16ch; }
+.claim p span { color: var(--green); font-style: italic; }
+.claim small { display: block; margin-top: 20px; font-size: 0.95rem; color: var(--slate); }
+.claim figure img { width: 100%; height: auto; max-height: 280px; object-fit: contain; filter: drop-shadow(0 16px 18px rgb(15 49 99 / 0.25)); }
+.marquee.reverse ul { animation-direction: reverse; }
+
+/* How it works: a sticky cloud of dots beside the steps */
+.how { overflow: clip; }
+.how-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; margin-top: 48px; }
+.how-stage { position: sticky; top: 88px; align-self: start; height: calc(100svh - 120px); display: flex; flex-direction: column; }
+.how-stage canvas { flex: 1; width: 100%; min-height: 0; }
+.how-stage p { color: var(--lime); font-style: italic; font-size: 1.25rem; text-align: center; }
+.step { min-height: 72svh; display: flex; flex-direction: column; justify-content: center; opacity: 0.3; transition: opacity 320ms var(--ease); }
+.step.on { opacity: 1; }
+.step h3 { font-size: clamp(3.5rem, 8vw, 7rem); }
+.step p { max-width: 40ch; margin-top: 20px; color: var(--mist); font-size: 1.15rem; }
+.facts { display: flex; flex-wrap: wrap; gap: 32px; margin-top: 32px; }
+.facts b { display: block; font: 700 2.75rem/1 var(--head); }
+.facts span { color: var(--mist); font-size: 0.9rem; }
+
+/* Watch list moved sideways by scrolling */
+.pin-cards .animals { min-height: 100svh; overflow: clip; display: flex; flex-direction: column; justify-content: center; padding-block: 72px 24px; }
+.pin-cards .cards { overflow: visible; width: max-content; scroll-snap-type: none; padding-top: 32px; }
+.pin-cards .animals h2 { font-size: clamp(2.5rem, 6vw, 5rem); }
+
+/* Results */
+.score { text-align: center; font: 700 clamp(7rem, 26vw, 22rem)/0.85 var(--head); letter-spacing: -0.06em; margin-top: 32px; font-variant-numeric: tabular-nums; }
+.score sup { font-size: 0.22em; vertical-align: top; color: var(--green); letter-spacing: -0.02em; }
+.score + p { text-align: center; margin-inline: auto; font-size: 1.35rem; }
+.miss { padding: clamp(80px, 14vw, 200px) 16px; text-align: center; overflow: clip; }
+.miss h2 { max-width: 14ch; margin-inline: auto; }
+
+/* Finale */
+.finale { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; padding: 160px 16px; overflow: hidden; }
+#orbit { position: absolute; inset: 24px 8px; pointer-events: none; }
+#orbit img { position: absolute; left: 0; top: 0; object-fit: contain; filter: drop-shadow(0 14px 18px rgb(5 15 31 / 0.5)); }
+.card-last { position: relative; width: min(640px, 100%); background: var(--paper); color: var(--navy); border-radius: var(--radius); padding: clamp(24px, 5vw, 48px); }
+.card-last h2 { font-size: clamp(2.25rem, 5vw, 3.75rem); }
+.card-last h2 > span:not(.word-box) { color: var(--green); }
+.card-last p { margin-top: 16px; color: var(--slate); }
+.card-last pre { margin-top: 20px; background: var(--deep); color: var(--ice); border-radius: var(--radius); padding: 16px; overflow-x: auto; font-size: 0.85rem; line-height: 1.7; }
+.card-last .button { margin-top: 24px; }
+
+@media (max-width: 960px) {
+  .claim { grid-template-columns: minmax(0, 1fr); }
+  .claim figure { max-width: 240px; justify-self: center; }
+  .how-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .how-stage { top: 72px; height: 42svh; background: var(--navy); z-index: 2; }
+  .step { min-height: 60svh; justify-content: flex-start; padding-top: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .how-stage { display: none; }
+  .how-grid { grid-template-columns: minmax(0, 1fr); }
+  .step { opacity: 1; min-height: 0; padding-block: 32px; }
+}
