@@ -57,11 +57,15 @@ def raise_alert(name: str, frame: np.ndarray, out_dir: Path, sound: bool = True)
 
     log = out_dir / "alerts.csv"
     new_log = not log.exists()
-    with log.open("a", newline="", encoding="utf-8") as file:
-        writer = csv.writer(file)
-        if new_log:
-            writer.writerow(["time", "animal", "snapshot"])
-        writer.writerow([now.isoformat(timespec="seconds"), name, path.name])
+    try:
+        with log.open("a", newline="", encoding="utf-8") as file:
+            writer = csv.writer(file)
+            if new_log:
+                writer.writerow(["time", "animal", "snapshot"])
+            writer.writerow([now.isoformat(timespec="seconds"), name, path.name])
+    except OSError as error:
+        # Excel locks an open CSV. Keep watching rather than stop.
+        print(f"Could not write to {log} (is it open in another program?): {error}")
 
     print(f"WARNING: {name} detected. Snapshot saved to {path}")
     if sound and winsound:

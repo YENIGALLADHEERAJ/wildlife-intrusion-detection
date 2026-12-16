@@ -22,3 +22,11 @@ def test_draw_marks_a_copy():
     frame = blank()
     marked = draw(frame, [Finding("tiger", (0.1, 0.1, 0.5, 0.5), 0.8)])
     assert marked.any() and not frame.any()
+
+
+def test_locked_log_does_not_stop_the_alert(tmp_path, capsys):
+    # A directory in the log's place fails to open, like a file locked by Excel.
+    (tmp_path / "alerts.csv").mkdir()
+    path = raise_alert("tiger", blank(), tmp_path, sound=False)
+    assert path.exists()
+    assert "Could not write" in capsys.readouterr().out

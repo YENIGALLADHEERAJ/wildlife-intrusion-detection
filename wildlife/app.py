@@ -11,11 +11,13 @@ import numpy as np
 
 from wildlife.alerts import draw, raise_alert
 from wildlife.config import load_settings
+from wildlife.labels import UNIDENTIFIED
 from wildlife.model import WildlifeModel
 from wildlife.rules import AlertGate
 
 IMAGE_TYPES = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 BANNER_SECONDS = 5
+STALE_SECONDS = 5  # a live camera silent this long has stopped
 WINDOW = "Wildlife watch (press q to quit)"
 
 
@@ -46,42 +48,61 @@ def sample_video(capture, sample_seconds: float) -> Iterator[tuple[float, np.nda
 
 
 class LatestFrame:
-    """Read a live camera in the background, keeping only the newest frame."""
+    """Read a live camera in the background, keeping only the newest frame.
+
+    The reading thread releases the camera itself, because releasing it while
+    another thread is inside read() can crash.
+    """
 
     def __init__(self, capture):
         self.capture = capture
         self.ended = False
+        self.count = 0
+        self.arrived = time.monotonic()
         self._frame = None
         self._stopping = False
         self._thread = threading.Thread(target=self._run, daemon=True)
         self._thread.start()
 
     def _run(self):
-        while not self._stopping:
-            ok, frame = self.capture.read()
-            if not ok:
-                break
-            self._frame = frame
-        self.ended = True
+        try:
+            while not self._stopping:
+                ok, frame = self.capture.read()
+                if not ok:
+                    break
+                self._frame = frame
+                self.arrived = time.monotonic()
+                self.count += 1
+        finally:
+            self.ended = True
+            release = getattr(self.capture, "release", None)
+            if release:
+                release()
 
     def read(self) -> np.ndarray | None:
         return self._frame
 
-    def stop(self):
+    def stop(self, timeout: float = 2):
         self._stopping = True
-        self._thread.join(timeout=2)
+        self._thread.join(timeout=timeout)
 
 
-def sample_camera(capture, sample_seconds: float) -> Iterator[tuple[float, np.ndarray]]:
+def sample_camera(
+    capture, sample_seconds: float, stale_seconds: float = STALE_SECONDS
+) -> Iterator[tuple[float, np.ndarray]]:
     live = LatestFrame(capture)
+    seen = 0
     try:
-        while not live.ended:
+        while True:
             started = time.monotonic()
-            frame = live.read()
-            if frame is None:
-                time.sleep(0.05)
+            if live.count == seen:
+                # Nothing new: never analyse the same frame twice.
+                if live.ended or started - live.arrived > stale_seconds:
+                    break
+                time.sleep(0.02)
                 continue
-            yield started, frame
+            seen = live.count
+            yield started, live.read()
             time.sleep(max(0.0, sample_seconds - (time.monotonic() - started)))
         print("The camera stopped sending frames.")
     finally:
@@ -135,7 +156,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-sound", action="store_true")
     args = parser.parse_args(argv)
 
-    settings = load_settings()
+    try:
+        settings = load_settings()
+    except (ValueError, OSError) as error:
+        print(f"Problem with settings.json: {error}")
+        return 1
     opened = open_source(args.source, settings.sample_seconds)
     if opened is None:
         print(f"Cannot open {args.source!r}. Check the path, or that the camera is free.")
@@ -157,7 +182,10 @@ def main(argv: list[str] | None = None) -> int:
             marked = draw(frame, items)
             names = {item.name for item in items}
             # One image has no later frames to confirm it.
-            alerts = sorted(names) if single_image else gate.update(names, now)
+            if single_image:
+                alerts = sorted(names - {UNIDENTIFIED} or names)
+            else:
+                alerts = gate.update(names, now)
             for name in alerts:
                 raise_alert(name, marked, Path(args.out), sound=not args.no_sound)
                 recent[name] = now
@@ -170,7 +198,9 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         pass
     finally:
-        if capture is not None:
+        if args.source.isdigit():
+            frames.close()  # the camera's reading thread releases it
+        elif capture is not None:
             capture.release()
         if not args.no_window:
             cv2.destroyAllWindows()

@@ -1,3 +1,4 @@
+import threading
 import time
 
 import cv2
@@ -5,7 +6,7 @@ import numpy as np
 import pytest
 
 from wildlife import app
-from wildlife.app import LatestFrame, main, sample_video
+from wildlife.app import LatestFrame, main, sample_camera, sample_video
 from wildlife.model import Finding
 
 
@@ -92,3 +93,66 @@ def test_video_alerts_once_after_confirming(tmp_path, monkeypatch):
     out = tmp_path / "out"
     assert main([str(video), "--out", str(out), "--no-window", "--no-sound"]) == 0
     assert len(logged(out)) == 1
+
+
+class StallingCapture:
+    """Delivers one frame, then blocks, like an unplugged USB camera."""
+
+    def __init__(self):
+        self.reads, self.reading, self.released_during_read = 0, False, False
+        self.released = False
+        self.unblock = threading.Event()
+
+    def read(self):
+        self.reads += 1
+        if self.reads == 1:
+            return True, 1
+        self.reading = True
+        self.unblock.wait(5)
+        self.reading = False
+        return False, None
+
+    def release(self):
+        self.released_during_read = self.reading
+        self.released = True
+
+
+def test_frozen_camera_gives_each_frame_once_then_stops(capsys):
+    capture = StallingCapture()
+    frames = [frame for _, frame in sample_camera(capture, 0.05, stale_seconds=0.3)]
+    assert frames == [1]
+    assert "stopped sending frames" in capsys.readouterr().out
+    capture.unblock.set()
+
+
+def test_camera_is_not_released_while_being_read():
+    capture = StallingCapture()
+    live = LatestFrame(capture)
+    time.sleep(0.1)
+    live.stop(timeout=0.1)
+    assert not capture.released
+    capture.unblock.set()
+    time.sleep(0.2)
+    assert capture.released and not capture.released_during_read
+
+
+def test_bad_settings_exit_cleanly(tmp_path, monkeypatch, capsys):
+    (tmp_path / "settings.json").write_text('{"sample_seconds": 0}', encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    assert main(["clip.mp4", "--no-window"]) == 1
+    assert "sample_seconds" in capsys.readouterr().out
+
+
+class TwoFindingModel(FakeModel):
+    def analyze(self, frame):
+        box = (0.1, 0.1, 0.5, 0.5)
+        return [Finding("elephant", box, 0.9), Finding("unidentified animal", box, 0.6)]
+
+
+def test_single_image_does_not_add_unidentified_to_a_named_alert(tmp_path, monkeypatch):
+    monkeypatch.setattr(app, "WildlifeModel", TwoFindingModel)
+    image = tmp_path / "a.png"
+    image.write_bytes(cv2.imencode(".png", np.zeros((40, 60, 3), np.uint8))[1].tobytes())
+    out = tmp_path / "out"
+    assert main([str(image), "--out", str(out), "--no-window", "--no-sound"]) == 0
+    assert [line.split(",")[1] for line in logged(out)] == ["elephant"]

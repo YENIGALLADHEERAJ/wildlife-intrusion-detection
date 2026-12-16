@@ -49,3 +49,37 @@ def test_settings_file_overrides_defaults(tmp_path):
     assert loaded.watch_list == ["deer"]
     assert loaded.cooldown_seconds == 5
     assert loaded.needed == 2
+
+
+def settings_file(tmp_path, text):
+    path = tmp_path / "settings.json"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+@pytest.mark.parametrize(
+    "text,wrong",
+    [
+        ('{"sample_seconds": 0}', "sample_seconds"),
+        ('{"sample_seconds": -1}', "sample_seconds"),
+        ('{"cooldown_second": 5}', "cooldown_second"),
+        ('{"needed": "2"}', "needed"),
+        ('{"window": 1, "needed": 2}', "window"),
+        ('{"min_detection": 5}', "min_detection"),
+        ('{"watch_list": ["tigre"]}', "tigre"),
+        ('{"watch_list": "tiger"}', "watch_list"),
+        ('{"country": "IN"}', "country"),
+        ('{"needed": 2,}', "settings.json"),
+        ("[1]", "settings.json"),
+    ],
+)
+def test_bad_settings_give_a_clear_error(tmp_path, text, wrong):
+    with pytest.raises(ValueError, match=wrong):
+        load_settings(settings_file(tmp_path, text))
+
+
+def test_settings_ignore_capitals(tmp_path):
+    path = settings_file(tmp_path, '{"watch_list": ["Tiger"], "country": "ind"}')
+    loaded = load_settings(path)
+    assert loaded.watch_list == ["tiger"]
+    assert loaded.country == "IND"

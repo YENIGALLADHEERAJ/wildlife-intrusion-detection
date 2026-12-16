@@ -20,8 +20,10 @@ folder.
 ```
 python -m wildlife.app samples\bear_01.jpg
 python -m wildlife.app samples\boar_video_01.webm
-python -m wildlife.app 0                      (webcam, q to quit)
+python -m wildlife.app 0
 ```
+
+The last line uses the webcam; press q to quit.
 
 The `samples` photos and clips are not stored in Git. `samples/SOURCES.md` says
 where each one comes from.
@@ -34,7 +36,8 @@ those off.
 
 1. About one frame per second is checked.
 2. MegaDetector boxes animals; SpeciesNet names the species.
-3. Names on the watch list raise an alert. People, pets and livestock do not.
+3. Names on the watch list raise an alert. People do not, and neither do pets and
+   livestock that the model recognises as such.
 4. In video, the animal must appear in 2 of the last 3 checked frames. The same
    alert is not repeated for 60 seconds. A single image alerts at once.
 5. If an animal is found but its species is unclear, the alert says
@@ -42,7 +45,7 @@ those off.
 
 ## Settings
 
-Edit `settings.json`:
+Edit `settings.json`. A wrong value stops the program with a message.
 
 | Name | Meaning | Default |
 |---|---|---|
@@ -86,7 +89,11 @@ system would perform on a particular farm.
 - An animal that crosses the view in under about 2 seconds can be missed.
 - Only two night photos of a listed animal (leopard) were tested.
 - The webcam mode has not been tried on a real camera: none was available.
-- An unlisted wild animal whose species is unclear raises "unidentified animal".
+- Any animal the model cannot name well enough raises "unidentified animal". That
+  includes unlisted wild animals, and sometimes a cat, dog, cow or goat,
+  especially at night.
+- An animal that is unclear at first can raise "unidentified animal" and then a
+  second alert once it is named.
 
 ## Tests
 
