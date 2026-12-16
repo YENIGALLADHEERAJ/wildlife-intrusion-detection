@@ -127,12 +127,57 @@ function siren() {
   osc.stop(start + 1.8);
 }
 
-/* Hero: the wild boar clip, running by itself. */
-const heroItem = items.find((i) => i.id === "boar_video_01");
-const hero = feed($("hero-stage"));
-hero.show(heroItem, { dim: true });
-if (calm) hero.video().controls = true;
-$("hero-caption").textContent = `${heroItem.title}. Real detections from the model, replayed.`;
+const { CUTOUTS } = window;
+
+/* Hero: cut-out animals and leaves scattered around the headline. */
+// name, left %, top %, width vw, depth px, mirrored, hidden on phones
+const SCATTER = [
+  ["deer_01", 3, 6, 11, 14, false, false],
+  ["monkey_03", 17, 30, 9, 22, false, false],
+  ["deer_03", 4, 52, 9, 10, false, true],
+  ["wild_boar_03", 11, 74, 19, 28, true, false],
+  ["monkey_02", 28, 3, 8, 8, false, true],
+  ["elephant_01", 73, 56, 14, 14, false, true],
+  ["bear_01", 77, 26, 18, 24, false, false],
+  ["leopard_night_02", 66, 78, 22, 30, false, false],
+  ["tiger_cub", 88, 48, 12, 18, false, false],
+  ["leopard_01", 72, 4, 18, 12, false, false],
+  ["bear_03", 36, 79, 11, 10, false, true],
+  ["wild_boar_01", 51, 84, 13, 16, false, true],
+];
+// left %, top %, width vw, rotation
+const LEAVES = [[-3, 22, 17, 35], [13, 1, 10, -60], [20, 66, 13, 150], [89, 14, 14, -35], [92, 72, 16, -120], [56, 1, 9, 75], [60, 70, 10, 20], [-2, 84, 15, 70]];
+
+function leaf(index) {
+  const blades = Array.from({ length: 9 }, (_, i) => {
+    const angle = -96 + i * 24;
+    const colour = ["#1d7d52", "#0b4a45", "#6fae5c", "#e8b53e"][(i + index) % 4];
+    return `<path transform="rotate(${angle} 50 92)" fill="${colour}" d="M50 92C40 66 41 34 50 6c9 28 10 60 0 86Z"/>`;
+  }).join("");
+  return `<svg viewBox="-40 0 180 120">${blades}</svg>`;
+}
+
+const wild = $("wild");
+LEAVES.forEach(([x, y, w, turn], i) => {
+  wild.insertAdjacentHTML("beforeend", leaf(i));
+  wild.lastElementChild.style.cssText = `left:${x}%;top:${y}%;width:max(${w}vw,${w * 7}px);rotate:${turn}deg;--depth:${6 + i}px`;
+});
+SCATTER.forEach(([name, x, y, w, depth, mirrored, far], i) => {
+  const animal = CUTOUTS[name];
+  const img = el("img", { src: animal.src, alt: "", width: animal.width, height: animal.height });
+  img.style.cssText = `left:${x}%;top:${y}%;width:max(${w}vw,${w * 6}px);height:auto;--depth:${depth}px;animation-delay:${-i}s`;
+  if (mirrored) img.style.scale = "-1 1";
+  if (far) img.className = "far";
+  img.addEventListener("pointerenter", () => { $("tag").textContent = animal.species; });
+  wild.append(img);
+});
+if (!calm) {
+  const hero = document.querySelector(".hero");
+  hero.addEventListener("pointermove", (event) => {
+    hero.style.setProperty("--mx", (event.clientX / innerWidth - 0.5).toFixed(3));
+    hero.style.setProperty("--my", (event.clientY / innerHeight - 0.5).toFixed(3));
+  });
+}
 
 /* Replay console */
 let current = null;
@@ -213,12 +258,76 @@ new IntersectionObserver((entries, observer) => {
   if (!current) pick(items.find((i) => i.id === "leopard_night_02"));
 }, { threshold: 0.3 }).observe($("stage").parentElement);
 
-/* Results: one square per tested file. */
-const counts = { correct: 18, unnamed: 3, missed: 2, false: 2, quiet: 15 };
-$("tally").append(...Object.entries(counts).flatMap(([kind, n]) =>
-  Array.from({ length: n }, () => el("i", { className: kind }))));
+/* Menu */
+function setMenu(open) {
+  $("menu").hidden = !open;
+  $("menu-button").setAttribute("aria-expanded", String(open));
+}
+$("menu-button").addEventListener("click", () => setMenu($("menu").hidden));
+$("menu").addEventListener("click", () => setMenu(false));
+addEventListener("keydown", (event) => { if (event.key === "Escape") setMenu(false); });
 
-$("credits").append(...items.map((item) => el("li", {},
-  el("a", { href: item.credit.page, target: "_blank", rel: "noopener", textContent: item.title }),
-  `: ${item.credit.author}, ${item.credit.licence}`,
-)));
+/* The stats strip needs a second copy to loop without a gap. */
+if (!calm) $("marquee").append(...[...$("marquee").children].map((li) => li.cloneNode(true)));
+
+/* Step pictures */
+document.querySelectorAll("figure[data-cut]").forEach((figure) => {
+  const animal = CUTOUTS[figure.dataset.cut];
+  figure.append(
+    el("img", { src: animal.src, alt: "", width: animal.width, height: animal.height }),
+    el("figcaption", { textContent: figure.dataset.label }),
+  );
+});
+
+/* Watch list: one field sheet per animal, with its own test results. */
+const SHEETS = [
+  ["Elephant", "Elephas maximus", "elephant_01", "var(--rose)", "2 of 3 photos", "The third, seen from far above, was only \"unidentified\"."],
+  ["Wild boar", "Sus scrofa", "wild_boar_01", "var(--sky)", "4 of 4 files", "Three photos and a clip taken at dusk."],
+  ["Monkey", "Macaca and other primates", "monkey_03", "var(--lime)", "2 of 3 photos", "One was only \"unidentified\"."],
+  ["Deer", "Cervidae", "deer_01", "var(--amber)", "4 of 4 files", "Three photos and a dashboard-camera clip."],
+  ["Bear", "Ursidae", "bear_03", "var(--rose)", "3 of 3 photos", "All brown bears, in daylight."],
+  ["Leopard", "Panthera pardus", "leopard_night_02", "var(--sky)", "1 of 4 photos", "The weakest: two missed, one only \"unidentified\"."],
+  ["Tiger", "Panthera tigris", "tiger_cub", "var(--lime)", "2 of 2 photos", "Both white tigers behind a fence."],
+];
+$("cards").append(...SHEETS.map(([name, latin, cutName, accent, score, note], i) => {
+  const animal = CUTOUTS[cutName];
+  const card = el("article", { className: "card" },
+    el("header", {}, el("span", { textContent: `Specimen 0${i + 1}` }), el("span", { textContent: "Field sheet" })),
+    el("div", { className: "plate" }, el("img", { src: animal.src, alt: name, width: animal.width, height: animal.height })),
+    el("h3", { textContent: name }),
+    el("em", { textContent: latin }),
+    el("p", {}, el("strong", { textContent: `Named correctly: ${score}. ` }), note),
+  );
+  card.style.setProperty("--accent", accent);
+  return card;
+}));
+
+/* Results */
+const ROWS = [
+  ["Named correctly", "listed animals", 18, 23, "var(--green)", "The alert gave the right animal.", "bear_01"],
+  ["Unidentified", "listed animals", 3, 23, "#c98a12", "An alert fired, but without the species.", "monkey_02"],
+  ["Missed", "listed animals", 2, 23, "var(--alarm)", "Both were daytime leopards, one tiny among rocks.", "leopard_01"],
+  ["False alarms", "files with no listed animal", 2, 17, "var(--alarm)", "A small night visitor and a rice field.", "wild_boar_03"],
+  ["Stayed quiet", "files with no listed animal", 15, 17, "var(--green)", "Dogs, cattle, people, fields and unlisted animals.", "deer_03"],
+];
+$("rows").append(...ROWS.map(([title, group, count, total, colour, text, cutName]) => {
+  const bar = el("i");
+  bar.style.cssText = `width:${(100 * count) / total}%;--fill:${colour}`;
+  return el("li", {},
+    el("div", { className: "title" }, el("h3", { textContent: title }), el("em", { textContent: group })),
+    el("p", { textContent: text }),
+    el("div", {}, el("div", { className: "meter" }, bar), el("small", { textContent: `${count} of ${total}` })),
+    el("img", { src: CUTOUTS[cutName].src, alt: "" }),
+  );
+}));
+
+/* Credits */
+const creditLine = (title, { page, author, licence }) => el("li", {},
+  el("a", { href: page, target: "_blank", rel: "noopener", textContent: title }),
+  `: ${author}, ${licence}`,
+);
+$("credits").append(
+  ...items.map((item) => creditLine(item.title, item.credit)),
+  ...Object.entries(CUTOUTS).map(([name, animal]) =>
+    creditLine(`Cut-out ${name.replaceAll("_", " ")}`, animal.credit)),
+);
