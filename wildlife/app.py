@@ -21,16 +21,28 @@ WINDOW = "Wildlife watch (press q to quit)"
 
 def sample_video(capture, sample_seconds: float) -> Iterator[tuple[float, np.ndarray]]:
     """Yield (video time, frame) once every sample_seconds of video."""
-    fps = capture.get(cv2.CAP_PROP_FPS) or 25
-    step = max(1, round(fps * sample_seconds))
-    index = 0
+    fps = capture.get(cv2.CAP_PROP_FPS)
+    if not 1 <= fps <= 240:
+        fps = 25
+    now, next_at, last_ms = None, 0.0, 0.0
     while True:
         ok, frame = capture.read()
         if not ok:
             return
-        if index % step == 0:
-            yield index / fps, frame
-        index += 1
+        # The reported frame rate can be wrong, so prefer the frame's own
+        # timestamp and count frames only when it does not move forward.
+        ms = capture.get(cv2.CAP_PROP_POS_MSEC)
+        if now is None:
+            now = 0.0
+        elif ms > last_ms:
+            now = ms / 1000
+        else:
+            now += 1 / fps
+        last_ms = ms
+        if now >= next_at - 1e-6:
+            yield round(now, 3), frame
+            while next_at <= now + 1e-6:
+                next_at += sample_seconds
 
 
 class LatestFrame:

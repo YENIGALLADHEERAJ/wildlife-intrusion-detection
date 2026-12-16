@@ -41,6 +41,20 @@ def test_zero_fps_assumes_25():
     assert len(list(sample_video(FakeCapture(100, 0), 1.0))) == 4
 
 
+class WrongFpsCapture(FakeCapture):
+    """Some webm files claim 1000 fps but carry correct frame timestamps."""
+
+    def get(self, prop):
+        if prop == cv2.CAP_PROP_POS_MSEC:
+            return (self.i - 1) * 40.0
+        return 1000
+
+
+def test_wrong_fps_uses_frame_timestamps():
+    samples = sample_video(WrongFpsCapture(100, 1000), 1.0)
+    assert [t for t, _ in samples] == [0, 1, 2, 3]
+
+
 def test_latest_frame_drops_backlog():
     live = LatestFrame(FakeCapture(1000, 30))
     time.sleep(0.2)
