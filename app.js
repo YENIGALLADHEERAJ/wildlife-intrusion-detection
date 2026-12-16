@@ -129,55 +129,218 @@ function siren() {
 
 const { CUTOUTS } = window;
 
-/* Hero: cut-out animals and leaves scattered around the headline. */
-// name, left %, top %, width vw, depth px, mirrored, hidden on phones
-const SCATTER = [
-  ["deer_01", 3, 6, 11, 14, false, false],
-  ["monkey_03", 17, 30, 9, 22, false, false],
-  ["deer_03", 4, 52, 9, 10, false, true],
-  ["wild_boar_03", 11, 74, 19, 28, true, false],
-  ["monkey_02", 28, 3, 8, 8, false, true],
-  ["elephant_01", 73, 56, 14, 14, false, true],
-  ["bear_01", 77, 26, 18, 24, false, false],
-  ["leopard_night_02", 66, 78, 22, 30, false, false],
-  ["tiger_cub", 88, 48, 12, 18, false, false],
-  ["leopard_01", 72, 4, 18, 12, false, false],
-  ["bear_03", 36, 79, 11, 10, false, true],
-  ["wild_boar_01", 51, 84, 13, 16, false, true],
-];
-// left %, top %, width vw, rotation
-const LEAVES = [[-3, 22, 17, 35], [13, 1, 10, -60], [20, 66, 13, 150], [89, 14, 14, -35], [92, 72, 16, -120], [56, 1, 9, 75], [60, 70, 10, 20], [-2, 84, 15, 70]];
+/* Hero: animals and leaves circle the headline. Grab one to throw it. */
+const hero = document.querySelector(".hero");
+const wild = $("wild");
+const tag = $("tag");
+const pieces = [];
+let held = null;
+let paused = calm;
 
 function leaf(index) {
   const blades = Array.from({ length: 9 }, (_, i) => {
-    const angle = -96 + i * 24;
     const colour = ["#1d7d52", "#0b4a45", "#6fae5c", "#e8b53e"][(i + index) % 4];
-    return `<path transform="rotate(${angle} 50 92)" fill="${colour}" d="M50 92C40 66 41 34 50 6c9 28 10 60 0 86Z"/>`;
+    return `<path transform="rotate(${-96 + i * 24} 50 92)" fill="${colour}" d="M50 92C40 66 41 34 50 6c9 28 10 60 0 86Z"/>`;
   }).join("");
   return `<svg viewBox="-40 0 180 120">${blades}</svg>`;
 }
 
-const wild = $("wild");
-LEAVES.forEach(([x, y, w, turn], i) => {
-  wild.insertAdjacentHTML("beforeend", leaf(i));
-  wild.lastElementChild.style.cssText = `left:${x}%;top:${y}%;width:max(${w}vw,${w * 7}px);rotate:${turn}deg;--depth:${6 + i}px`;
+// reach: how far out (fraction of the half-screen), size in px on a wide screen, speed in radians a second
+const RINGS = [
+  { reach: 1.04, size: 190, speed: 0.022, plants: true, count: 14 },
+  { reach: 0.93, size: 190, speed: 0.045, count: 9 },
+  { reach: 0.7, size: 130, speed: -0.03, count: 7 },
+];
+const ORDER = ["deer_01", "bear_01", "monkey_03", "leopard_night_02", "wild_boar_03", "tiger_cub",
+  "elephant_01", "monkey_02", "leopard_01", "deer_03", "wild_boar_01", "bear_03"];
+
+let next = 0;
+RINGS.forEach((ring, r) => {
+  for (let i = 0; i < ring.count; i++) {
+    const node = el("div", { className: ring.plants ? "piece plant" : "piece animal" });
+    let animal = null;
+    if (ring.plants) node.innerHTML = leaf(i);
+    else {
+      animal = CUTOUTS[ORDER[next % ORDER.length]];
+      node.append(el("img", { src: animal.src, alt: "", draggable: false }));
+      if (next % 3 === 1) node.firstChild.style.scale = "-1 1";
+      next++;
+    }
+    node.style.zIndex = r;
+    wild.append(node);
+    pieces.push({ node, ring, animal, z: r, angle: (i / ring.count) * Math.PI * 2 + r * 0.45,
+      vary: 0.8 + ((i * 37 + r * 11) % 10) / 24, free: false, x: 0, y: 0, vx: 0, vy: 0, turn: 0, spin: 0 });
+  }
 });
-SCATTER.forEach(([name, x, y, w, depth, mirrored, far], i) => {
-  const animal = CUTOUTS[name];
-  const img = el("img", { src: animal.src, alt: "", width: animal.width, height: animal.height });
-  img.style.cssText = `left:${x}%;top:${y}%;width:max(${w}vw,${w * 6}px);height:auto;--depth:${depth}px;animation-delay:${-i}s`;
-  if (mirrored) img.style.scale = "-1 1";
-  if (far) img.className = "far";
-  img.addEventListener("pointerenter", () => { $("tag").textContent = animal.species; });
-  wild.append(img);
-});
-if (!calm) {
-  const hero = document.querySelector(".hero");
-  hero.addEventListener("pointermove", (event) => {
-    hero.style.setProperty("--mx", (event.clientX / innerWidth - 0.5).toFixed(3));
-    hero.style.setProperty("--my", (event.clientY / innerHeight - 0.5).toFixed(3));
-  });
+
+let width = 0;
+let height = 0;
+function resize() {
+  width = hero.clientWidth;
+  height = hero.clientHeight;
+  const scale = Math.min(1, Math.max(0.46, width / 1500));
+  for (const p of pieces) {
+    p.size = p.ring.size * p.vary * scale;
+    p.node.style.width = p.node.style.height = `${p.size}px`;
+  }
 }
+
+// Where a piece belongs on its ring: a squarish ellipse that hugs the screen edge.
+function home(p) {
+  const bend = (v) => Math.sign(v) * Math.abs(v) ** 0.7;
+  return [
+    width / 2 + bend(Math.cos(p.angle)) * (width / 2) * p.ring.reach - p.size / 2,
+    height / 2 + bend(Math.sin(p.angle)) * (height / 2) * p.ring.reach - p.size / 2,
+  ];
+}
+
+function fly(p, dt) {
+  if (p === held) return;
+  p.vy += 2000 * dt;
+  p.x += p.vx * dt;
+  p.y += p.vy * dt;
+  p.turn += p.spin * dt;
+  const right = width - p.size;
+  const floor = height - p.size;
+  if (p.x < 0 || p.x > right) { p.x = Math.min(Math.max(p.x, 0), right); p.vx *= -0.7; p.spin *= -0.8; }
+  if (p.y < 0) { p.y = 0; p.vy *= -0.6; }
+  if (p.y > floor) {
+    p.y = floor;
+    p.vy = Math.abs(p.vy) < 90 ? 0 : p.vy * -0.6;
+    p.vx *= 0.86;
+    p.spin *= 0.7;
+  }
+  p.age += dt;
+  p.still = Math.abs(p.vx) + Math.abs(p.vy) < 40 ? p.still + dt : 0;
+  if (p.still > 1.2 || p.age > 6) p.back = Math.min(1, p.back + dt / 1.1); // glide home
+}
+
+function place(p, dt) {
+  p.angle += p.ring.speed * dt;
+  let [x, y] = home(p);
+  let turn = p.animal ? Math.sin(p.angle * 9) * 4 : (p.angle * 180) / Math.PI;
+  if (p.free) {
+    fly(p, dt);
+    const ease = p.back < 0.5 ? 2 * p.back ** 2 : 1 - (-2 * p.back + 2) ** 2 / 2;
+    x = p.x + (x - p.x) * ease;
+    y = p.y + (y - p.y) * ease;
+    turn = p.turn * (1 - ease);
+    if (p.back >= 1) { p.free = false; p.node.style.zIndex = p.z; }
+  }
+  p.atX = x;
+  p.atY = y;
+  p.node.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${turn}deg)`;
+}
+
+function lift(p) {
+  Object.assign(p, { free: true, x: p.atX, y: p.atY, vx: 0, vy: 0, turn: 0, spin: 0, age: 0, still: 0, back: 0 });
+  p.node.style.zIndex = 6; // above the headline while it flies
+}
+
+function toss(p) {
+  p.vx = (Math.random() - 0.5) * 900;
+  p.vy = -900 - Math.random() * 400;
+  p.spin = p.vx * 0.25;
+}
+
+const pieceAt = (target) => pieces.find((p) => p.animal && p.node === target.closest?.(".animal"));
+let press = null;
+
+wild.addEventListener("pointerdown", (event) => {
+  const piece = pieceAt(event.target);
+  if (!piece || event.button > 0) return;
+  press = { piece, x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, at: event.timeStamp, moved: false };
+  if (event.pointerType !== "touch" && !calm) {
+    event.preventDefault();
+    lift(piece);
+    held = piece;
+    piece.node.classList.add("held");
+    if (paused) setPaused(false); // a throw needs the clock running
+  }
+});
+
+addEventListener("pointermove", (event) => {
+  if (held && press) {
+    const dt = Math.max(8, event.timeStamp - press.at) / 1000;
+    const dx = event.clientX - press.lastX;
+    const dy = event.clientY - press.lastY;
+    held.x += dx;
+    held.y += dy;
+    held.turn += dx * 0.08;
+    held.vx = held.vx * 0.6 + (dx / dt) * 0.4;
+    held.vy = held.vy * 0.6 + (dy / dt) * 0.4;
+    Object.assign(press, { lastX: event.clientX, lastY: event.clientY, at: event.timeStamp, moved: true });
+  }
+  if (event.pointerType === "mouse") {
+    // The name label follows the cursor.
+    const piece = held ?? pieceAt(event.target);
+    tag.classList.toggle("on", Boolean(piece));
+    if (!piece) return;
+    tag.textContent = piece.animal.species;
+    const x = event.clientX + 16 + tag.offsetWidth > innerWidth ? event.clientX - 16 - tag.offsetWidth : event.clientX + 16;
+    tag.style.transform = `translate(${x}px, ${Math.min(event.clientY + 16, innerHeight - 40)}px)`;
+  }
+});
+
+addEventListener("pointerup", (event) => {
+  if (!press) return;
+  const { piece, moved, x, y } = press;
+  press = null;
+  if (event.pointerType === "touch") {
+    if (Math.hypot(event.clientX - x, event.clientY - y) > 10) return;
+    tag.textContent = piece.animal.species;
+    tag.style.transform = `translate(${Math.max(8, event.clientX - 60)}px, ${event.clientY - 48}px)`;
+    tag.classList.add("on");
+    setTimeout(() => tag.classList.remove("on"), 1400);
+    if (calm) return;
+    if (paused) setPaused(false);
+    lift(piece);
+    toss(piece);
+  } else if (held) {
+    held.node.classList.remove("held");
+    held = null;
+    if (!moved) toss(piece);
+    else {
+      const limit = (v) => Math.max(-3500, Math.min(3500, v));
+      piece.vx = limit(piece.vx);
+      piece.vy = limit(piece.vy);
+      piece.spin = piece.vx * 0.25;
+    }
+  }
+});
+addEventListener("pointercancel", () => {
+  held?.node.classList.remove("held");
+  held = null;
+  press = null;
+});
+
+function setPaused(value) {
+  paused = value;
+  $("still").textContent = paused ? "Play motion" : "Pause motion";
+}
+$("still").addEventListener("click", () => setPaused(!paused));
+$("still").hidden = calm;
+setPaused(calm);
+
+let visible = true;
+new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(hero);
+let previous = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - previous) / 1000);
+  previous = now;
+  if (visible && !paused) pieces.forEach((p) => place(p, dt));
+  requestAnimationFrame(frame);
+}
+
+resize();
+pieces.forEach((p) => place(p, 0));
+addEventListener("resize", () => { resize(); pieces.forEach((p) => place(p, 0)); });
+requestAnimationFrame(frame);
+
+const title = document.title;
+document.addEventListener("visibilitychange", () => {
+  document.title = document.hidden ? "Still watching…" : title;
+});
 
 /* Replay console */
 let current = null;
