@@ -31,6 +31,14 @@ ANIMALS = [
     ("leopard_night_02", "Panthera pardus"),
     ("tiger_cub", "Panthera tigris"),
     ("none_dog_02", "Canis familiaris"),
+    # decoration only: these are not on the watch list
+    ("decor_buffalo_1", "Syncerus caffer"),
+    ("decor_giraffe_3", "Giraffa camelopardalis"),
+    ("decor_kingfisher_1", "Alcedo atthis"),
+    ("decor_lemur_2", "Lemur catta"),
+    ("decor_rhino_2", "Ceratotherium simum"),
+    ("decor_turtle_1", "Chelonia mydas"),
+    ("decor_crocodile_2", "Crocodylus niloticus"),
 ]
 ONE_ANIMAL = {"elephant_01"}  # keep only the largest shape
 

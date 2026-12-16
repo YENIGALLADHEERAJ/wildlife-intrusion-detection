@@ -45,3 +45,10 @@ All from Wikimedia Commons; each page names the author.
 | wild_boar_02.jpg | https://commons.wikimedia.org/wiki/File:Bachyn%C4%9B.jpg | CC BY-SA 4.0 |
 | wild_boar_03.jpg | https://commons.wikimedia.org/wiki/File:Dzik_na_Czerwonych_Makach_w_Krakowie,_20241127_1058_2793.jpg | CC BY 4.0 |
 | tiger_cub.jpg | https://commons.wikimedia.org/wiki/File:08-2011_-_Panthera_tigris_tigris._Lanzarote_-_Spain_-_TP08.jpg | CC BY-SA 3.0 |
+| decor_buffalo_1.jpg | https://commons.wikimedia.org/wiki/File:029_African_buffalo_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg | CC BY-SA 4.0 |
+| decor_giraffe_3.jpg | https://commons.wikimedia.org/wiki/File:Girafes_du_Niger_01.jpg | CC BY-SA 4.0 |
+| decor_kingfisher_1.jpg | https://commons.wikimedia.org/wiki/File:036_Common_kingfisher_at_Champ-Pittet_Photo_by_Giles_Laurent.jpg | CC BY-SA 4.0 |
+| decor_lemur_2.jpg | https://commons.wikimedia.org/wiki/File:Katta_Lemur_catta_Wien_Tiergarten_Sch%C3%B6nbrunn.jpg | CC BY-SA 4.0 |
+| decor_rhino_2.jpg | https://commons.wikimedia.org/wiki/File:166_White_rhinoceros_in_Otjozondjupa_Region_Photo_by_Giles_Laurent.jpg | CC BY-SA 4.0 |
+| decor_turtle_1.jpg | https://commons.wikimedia.org/wiki/File:Green_sea_turtle_(Chelonia_mydas)_Moorea.jpg | CC BY-SA 4.0 |
+| decor_crocodile_2.jpg | https://commons.wikimedia.org/wiki/File:Cocodrilo_del_Nilo_(Crocodylus_niloticus),_parque_nacional_de_Chobe,_Botsuana,_2018-07-28,_DD_52.jpg | CC BY-SA 4.0 |
