@@ -1,0 +1,2 @@
+speciesnet==5.0.6
+opencv-python-headless

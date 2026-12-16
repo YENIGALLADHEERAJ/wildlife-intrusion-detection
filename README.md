@@ -9,6 +9,11 @@ Website: https://yenigalladheeraj.github.io/wildlife-intrusion-detection/
 it, run `python export_site.py` and `python export_cutouts.py`, then commit in the `site` folder and push it to
 that branch.
 
+The website (Wildfence) also takes an uploaded photo or a video of up to 30
+seconds. It sends the file to a Hugging Face app,
+https://huggingface.co/spaces/YDHEERAJ/wildfence, whose code is in `hf_space/`
+and which runs with a copy of the `wildlife` package. Free use is limited each day.
+
 ## Setup (Windows, CPU is enough)
 
 ```
