@@ -4,3 +4,4 @@ samples/*
 alerts/
 __pycache__/
 .superpowers/
+site/

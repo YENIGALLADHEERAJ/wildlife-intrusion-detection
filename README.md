@@ -4,6 +4,10 @@ Watches a webcam, video or image and raises an alert when a listed wild animal
 appears near a farm or home. It uses the pretrained SpeciesNet model (which
 includes MegaDetector). No model is trained here.
 
+Website: https://yenigalladheeraj.github.io/wildlife-watch-site/ (replays real
+model output; rebuild its data with `python export_site.py`, then commit and push
+the `site` folder, which is its own repository).
+
 ## Setup (Windows, CPU is enough)
 
 ```
