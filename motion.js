@@ -1,5 +1,5 @@
 "use strict";
-/* Intro, smooth scrolling and scroll effects. The page is complete without this file:
+/* Smooth scrolling and scroll effects. The page is complete without this file:
    everything here animates *from* a hidden state to what is already there.
    Uses $, el, calm, CUTOUTS, pieces, place and heroSpread from app.js. */
 (() => {
@@ -152,10 +152,7 @@
   steps.forEach((step) => stepWatch.observe(step));
 
   /* Without the libraries, or with reduced motion, stop here. */
-  const intro = $("intro-film");
   if (calm || !window.gsap || !window.ScrollTrigger) {
-    intro.hidden = true;
-    $("replay-intro").hidden = true;
     return;
   }
   gsap.registerPlugin(ScrollTrigger);
@@ -203,64 +200,7 @@
     .from(".hero-copy > :not(h1)", { y: 24, autoAlpha: 0, duration: 0.8, stagger: 0.08, ease: "expo.out" }, 0.4)
     .from("#wild", { scale: 0.35, autoAlpha: 0, duration: 1.6, ease: "expo.out" }, 0);
 
-  /* Intro film: dots become animals, then the page opens. */
-  const film = cloud($("intro-dots"), ["wild_boar_03", "leopard_night_02", "elephant_01", "bear_01"], innerWidth < 700 ? 1200 : 2600);
-  const captions = ["A camera is watching.", "Something moves.", "It gets a box.", "It gets a name."];
-  let reel = null;
-
-  function finish() {
-    reel?.kill();
-    film.run(false);
-    intro.hidden = true;
-    lenis?.start();
-    enter.play(0);
-    try { sessionStorage.setItem("nw-intro", "1"); } catch { /* private mode */ }
-  }
-
-  function play() {
-    reel?.kill();
-    intro.hidden = false;
-    lenis?.scrollTo(0, { immediate: true, force: true });
-    lenis?.stop();
-    enter.pause(0);
-    gsap.set(intro, { clipPath: "circle(150% at 50% 50%)" });
-    gsap.set("#intro-end", { autoAlpha: 0 });
-    gsap.set(".intro-stage", { autoAlpha: 1 });
-    film.size();
-    film.run(true);
-    const count = { s: 0 };
-    reel = gsap.timeline({ onComplete: finish });
-    captions.forEach((text, i) => {
-      reel.call(() => {
-        $("intro-cap").textContent = text;
-        film.show(i);
-        intro.querySelectorAll(".axis li").forEach((li, n) => li.classList.toggle("on", n <= i));
-      }, null, i * 1.2 + 0.01);
-    });
-    reel
-      .fromTo(".axis .head", { scaleX: 0 }, { scaleX: 1, duration: 4.4, ease: "none" }, 0)
-      .fromTo(count, { s: 0 }, {
-        s: 4, duration: 4.4, ease: "none",
-        onUpdate: () => { $("intro-count").textContent = count.s.toFixed(1); },
-      }, 0)
-      .to(".intro-stage", { autoAlpha: 0, duration: 0.5 }, 4.8)
-      .to("#intro-end", { autoAlpha: 1, duration: 0.3 }, 5.1)
-      .fromTo("#intro-end .rise span", { yPercent: 110 }, { yPercent: 0, duration: 0.8, stagger: 0.08, ease: "expo.out" }, 5.1)
-      .to(intro, { clipPath: "circle(0% at 50% 50%)", duration: 0.9, ease: "expo.inOut" }, 6.6);
-    $("skip").focus();
-  }
-
-  $("skip").addEventListener("click", finish);
-  addEventListener("keydown", (event) => { if (event.key === "Escape" && !intro.hidden) finish(); });
-  $("replay-intro").addEventListener("click", play);
-
-  let seen = false;
-  try { seen = sessionStorage.getItem("nw-intro") === "1"; } catch { /* private mode */ }
-  if (seen || location.hash) enter.play(0);
-  else {
-    intro.hidden = false;
-    film.ready.then(play, finish);
-  }
+  enter.play(0);
 
   /* Hero: pinned while the animals fly outwards. */
   gsap.timeline({
@@ -298,7 +238,7 @@
       scrollTrigger: { trigger: panel, start: "top bottom", end: "top 25%", scrub: true },
     });
   }
-  for (const heading of document.querySelectorAll("main h2:not(#miss, .finale footer h2)")) {
+  for (const heading of document.querySelectorAll("main h2:not(#miss, .stmt, .finale footer h2)")) {
     gsap.from(heading, { y: 80, autoAlpha: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: heading, start: "top 90%" } });
   }
   for (const line of document.querySelectorAll("[data-wipe]")) {

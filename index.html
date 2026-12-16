@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Night Watch: wildlife intrusion detection</title>
+<title>Wildfence: wildlife intrusion detection</title>
 <meta name="description" content="A course project that spots wild animals near farms and homes with a pretrained model and raises an alert.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%23dff4a6'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,22 +15,9 @@
 <body>
 <a class="skip" href="#replay">Skip to the replay</a>
 
-<div class="film" id="intro-film" role="dialog" aria-label="Introduction" hidden>
-  <button type="button" class="button dark skip-film" id="skip">Skip intro</button>
-  <div class="intro-stage">
-    <canvas id="intro-dots" aria-hidden="true"></canvas>
-    <p id="intro-cap" aria-live="polite"></p>
-    <ol class="axis"><i class="head" aria-hidden="true"></i><li>Frame</li><li>Animal</li><li>Box</li><li>Name</li></ol>
-    <p class="clock"><span id="intro-count">0.0</span><small>seconds, about what a live warning takes on an ordinary CPU</small></p>
-  </div>
-  <div id="intro-end">
-    <p><span class="rise"><span>We</span></span> <span class="rise"><span>watch</span></span> <span class="rise"><span>the</span></span> <span class="rise"><span>fence.</span></span></p>
-  </div>
-</div>
-
 <header class="bar">
   <button type="button" id="menu-button" aria-expanded="false" aria-controls="menu"><span class="burger" aria-hidden="true"></span>Menu</button>
-  <a class="name" href="#top">night watch</a>
+  <a class="name" href="#top">wildfence</a>
   <a class="go" href="#replay">Replay ↘</a>
   <nav id="menu" hidden>
     <a href="#how">How it works</a>
@@ -38,7 +25,6 @@
     <a href="#replay">Replay</a>
     <a href="#results">Results</a>
     <a href="#credits-title">Credits</a>
-    <button type="button" class="button dark" id="replay-intro">↻ Replay intro</button>
   </nav>
   <i class="progress" id="progress" aria-hidden="true"></i>
 </header>
@@ -50,7 +36,7 @@
     <button type="button" class="still" id="still">Pause motion</button>
     <div class="hero-copy">
       <svg class="mark" viewBox="0 0 120 80" aria-hidden="true"><path d="M6 40C22 14 42 4 60 4s38 10 54 36C98 66 78 76 60 76S22 66 6 40Z"/><circle cx="60" cy="40" r="22"/><circle cx="60" cy="40" r="8" class="pupil"/></svg>
-      <p class="word">night watch</p>
+      <p class="word">wildfence</p>
       <h1>Something is <span>at the fence.</span></h1>
       <p>A camera watches the edge of a farm.<br>A pretrained model names what it sees and raises the alarm.</p>
       <div class="actions">
@@ -62,7 +48,7 @@
   </section>
 
   <section id="intro" class="intro">
-    <p>Wild animals raid crops and wander into villages. Night Watch looks for seven of them, ignores people, pets and livestock it recognises, and warns you. No model was trained for this project.</p>
+    <p>Wild animals raid crops and wander into villages. Wildfence looks for seven of them, ignores people, pets and livestock it recognises, and warns you. No model was trained for this project.</p>
   </section>
 
   <div class="marquee" aria-label="40 files tested, 18 listed animals named correctly, 7 animals on the watch list, about 1.8 seconds per frame, 0 models trained">
@@ -72,6 +58,8 @@
   </div>
 
   <section id="why" class="claims" aria-label="What it does">
+    <p class="kicker">Why use it</p>
+    <h2 class="stmt">Measured, <span>not promised.</span></h2>
     <article class="claim">
       <div>
         <p data-wipe>It ignores <span>the dog.</span></p>
@@ -138,7 +126,13 @@
 
   <section id="replay" class="replay">
     <h2>Pick what the <span>camera sees</span></h2>
-    <p class="sub">Real outputs of the model, computed beforehand and replayed here. You can't upload your own photo on this page.</p>
+    <p class="sub">Upload your own photo or short video, or pick a sample below.</p>
+    <div class="upload">
+      <input type="file" id="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm">
+      <label class="button lime" for="file">Upload a photo or video ↑</label>
+      <p id="upload-status" role="status"></p>
+      <p class="privacy">Your file is sent to a Hugging Face server to be analysed, and removed there after about half an hour. Up to 40 MB; videos up to 30 seconds. The free server has a daily limit.</p>
+    </div>
     <div class="console">
       <div class="view">
         <div class="stage" id="stage"></div>
@@ -206,7 +200,7 @@
       </div>
     </div>
     <footer>
-      <p class="huge">night watch</p>
+      <p class="huge">wildfence</p>
       <p>A course project. The webcam mode has not yet been tested on a real camera. Some animals on this page are decoration: the system watches only for the seven listed. Layout style inspired by simetra.bio; not affiliated.</p>
       <h2 id="credits-title">Credits</h2>
       <p>Photos and clips from Wikimedia Commons, resized, re-encoded or cut out. Cut-outs keep the licence of their photo.</p>

@@ -42,7 +42,7 @@ function feed(stage, onAlert) {
     let media;
     if (item.type === "video") {
       media = video = el("video", {
-        src: item.src, poster: item.poster, muted: true, loop: true,
+        src: item.src, poster: item.poster ?? "", muted: true, loop: true,
         playsInline: true, autoplay: !calm, preload: "auto",
       });
       media.setAttribute("aria-label", item.title);
@@ -132,6 +132,8 @@ const { CUTOUTS } = window;
 /* Hero: animals and leaves circle the headline. Grab one to throw it. */
 const hero = document.querySelector(".hero");
 const wild = $("wild");
+// Always open on the first screen, so the animals are what a visitor sees first.
+if (!location.hash) history.scrollRestoration = "manual";
 const tag = $("tag");
 const pieces = [];
 let held = null;
@@ -168,10 +170,9 @@ function leaf(index) {
 // reach: how far out (fraction of the half-screen), size as a fraction of the screen's shorter side,
 // speed in radians a second
 const RINGS = [
-  { reach: 0.78, size: 0.19, speed: 0.032, count: 6 },
-  { reach: 0.93, size: 0.26, speed: -0.024, count: 6 },
-  { reach: 1.14, size: 0.3, speed: 0.017, plants: true, count: 16 },
-  { reach: 1.08, size: 0.31, speed: -0.012, count: 6 },
+  { reach: 0.66, size: 0.17, speed: -0.02, count: 5 },
+  { reach: 1.14, size: 0.3, speed: 0.012, plants: true, count: 16 },
+  { reach: 1, size: 0.23, speed: 0.016, count: 13 },
 ];
 const heroSpread = { value: 1 };
 // Every animal appears once. The decor_ ones are not on the watch list.
@@ -194,7 +195,7 @@ RINGS.forEach((ring, r) => {
     node.style.zIndex = r;
     wild.append(node);
     pieces.push({ node, ring, animal, z: r, angle: (i / ring.count) * Math.PI * 2 + r * 0.45,
-      vary: 0.8 + ((i * 37 + r * 11) % 10) / 24, free: false, x: 0, y: 0, vx: 0, vy: 0, turn: 0, spin: 0 });
+      vary: 0.86 + ((i * 37 + r * 11) % 10) / 34, free: false, x: 0, y: 0, vx: 0, vy: 0, turn: 0, spin: 0 });
   }
 });
 
@@ -211,13 +212,19 @@ function resize() {
   }
 }
 
-// Where a piece belongs on its ring: a squarish ellipse that hugs the screen edge.
+// Where a piece belongs: a walk around a rectangle. A reach of 1 touches the screen edge
+// from inside, so animals are always fully visible; leaves may hang over it.
 function home(p) {
-  const bend = (v) => Math.sign(v) * Math.abs(v) ** 0.7;
-  return [
-    width / 2 + bend(Math.cos(p.angle)) * (width / 2) * p.ring.reach * heroSpread.value - p.size / 2,
-    height / 2 + bend(Math.sin(p.angle)) * (height / 2) * p.ring.reach * heroSpread.value - p.size / 2,
-  ];
+  const inset = p.animal ? p.size / 2 + 4 : 0;
+  const ax = (width / 2 - inset) * p.ring.reach * heroSpread.value;
+  const ay = (height / 2 - inset) * p.ring.reach * heroSpread.value;
+  let along = ((((p.angle / (Math.PI * 2)) % 1) + 1) % 1) * 4 * (ax + ay);
+  let x, y;
+  if (along < 2 * ax) [x, y] = [along - ax, -ay];
+  else if ((along -= 2 * ax) < 2 * ay) [x, y] = [ax, along - ay];
+  else if ((along -= 2 * ay) < 2 * ax) [x, y] = [ax - along, ay];
+  else [x, y] = [-ax, ay - (along - 2 * ax)];
+  return [width / 2 + x - p.size / 2, height / 2 + y - p.size / 2];
 }
 
 function fly(p, dt) {
@@ -245,6 +252,7 @@ function place(p, dt) {
   p.angle += p.ring.speed * dt;
   let [x, y] = home(p);
   let turn = p.animal ? Math.sin(p.angle * 9) * 4 : (p.angle * 180) / Math.PI;
+  y += p.animal ? Math.sin(p.angle * 23) * 6 : 0; // a gentle bob
   if (p.free) {
     fly(p, dt);
     const ease = p.back < 0.5 ? 2 * p.back ** 2 : 1 - (-2 * p.back + 2) ** 2 / 2;
@@ -360,7 +368,8 @@ function frame(now) {
 
 resize();
 pieces.forEach((p) => place(p, 0));
-addEventListener("resize", () => { resize(); pieces.forEach((p) => place(p, 0)); });
+// The hero's size changes after the scrollbar and fonts arrive, so watch the element itself.
+new ResizeObserver(() => { resize(); pieces.forEach((p) => place(p, 0)); }).observe(hero);
 requestAnimationFrame(frame);
 
 const title = document.title;
@@ -375,7 +384,7 @@ const logged = new Set();
 const player = feed($("stage"), (name, item) => {
   $("verdict").replaceChildren(
     el("strong", { textContent: `Alert: ${name}. ` }),
-    NOTES[item.id] ?? "A snapshot would be saved and logged.",
+    NOTES[item.id] ?? item.note ?? "A snapshot would be saved and logged.",
   );
   siren();
   const key = `${item.id}:${name}`;
@@ -447,6 +456,80 @@ new IntersectionObserver((entries, observer) => {
   if (!current) pick(items.find((i) => i.id === "leopard_night_02"));
 }, { threshold: 0.3 }).observe($("stage").parentElement);
 
+/* Upload: the file is analysed on a Hugging Face server; boxes are drawn here. */
+const SPACE = "YDHEERAJ/wildfence";
+const CLIENT = "https://cdn.jsdelivr.net/npm/@gradio/client@2.9.0/dist/index.min.js";
+const FILM_ICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 42'><rect width='56' height='42' fill='%230f3163'/><path d='M22 12l16 9-16 9z' fill='%23dff4a6'/></svg>";
+let uploads = 0;
+
+async function analyse(file) {
+  const status = $("upload-status");
+  const input = $("file");
+  if (file.size > 40 * 1024 * 1024) {
+    status.textContent = "That file is over 40 MB. Try a smaller one.";
+    return;
+  }
+  const video = file.type.startsWith("video/");
+  input.disabled = true;
+  const started = Date.now();
+  const clock = setInterval(() => {
+    const seconds = Math.round((Date.now() - started) / 1000);
+    status.textContent = seconds < 20
+      ? `Analysing ${file.name}… ${seconds}s`
+      : `Still working… ${seconds}s. The server can be slow to wake up.`;
+  }, 500);
+  try {
+    const { Client, handle_file } = await import(CLIENT);
+    const server = await Client.connect(SPACE);
+    const { data } = await server.predict("/analyze", { path: handle_file(file) });
+    const result = data[0];
+    if (result.error) throw new Error(result.error);
+    const src = URL.createObjectURL(file);
+    const item = {
+      ...result,
+      id: `upload-${++uploads}`,
+      title: file.name,
+      src,
+      thumb: video ? FILM_ICON : src,
+      ratio: result.width / result.height,
+      note: "Found in your file.",
+    };
+    current = item;
+    $("verdict").textContent = item.alerts.length
+      ? "Watching your clip…"
+      : "No warning: none of the seven listed animals was found.";
+    player.show(item);
+    const playing = player.video();
+    $("pause").disabled = !playing;
+    $("pause").textContent = playing && calm ? "Play" : "Pause";
+    $("credit").removeAttribute("href");
+    $("credit").textContent = "Your file";
+    document.querySelectorAll(".strip button").forEach((b) => b.setAttribute("aria-current", "false"));
+    status.textContent = `Done in ${Math.round((Date.now() - started) / 1000)}s.`;
+    $("stage").scrollIntoView({ block: "nearest" });
+  } catch (error) {
+    const message = String(error?.message ?? error);
+    status.textContent = /quota/i.test(message)
+      ? "The free server has reached today's limit. Try again tomorrow, or pick a sample."
+      : /(Cannot open|seconds long)/.test(message)
+        ? message
+        : "The server could not analyse that file. It may be busy; try again in a minute.";
+  } finally {
+    clearInterval(clock);
+    input.disabled = false;
+    input.value = "";
+  }
+}
+
+$("file").addEventListener("change", () => { if ($("file").files[0]) analyse($("file").files[0]); });
+const view = document.querySelector(".view");
+view.addEventListener("dragover", (event) => event.preventDefault());
+view.addEventListener("drop", (event) => {
+  event.preventDefault();
+  const file = event.dataTransfer.files[0];
+  if (file && !$("file").disabled) analyse(file);
+});
+
 /* Menu */
 function setMenu(open) {
   $("menu").hidden = !open;
@@ -483,7 +566,7 @@ const row = (term, value) => el("div", {}, el("dt", { textContent: term }), el("
 $("cards").append(...SHEETS.map(([name, latin, cutName, accent, named, of, video, note], i) => {
   const animal = CUTOUTS[cutName];
   const card = el("article", { className: "card" },
-    el("header", {}, el("span", { textContent: `Specimen 0${i + 1}` }), el("span", { textContent: "Night Watch field sheet" })),
+    el("header", {}, el("span", { textContent: `Specimen 0${i + 1}` }), el("span", { textContent: "Wildfence field sheet" })),
     el("div", { className: "plate" }, el("img", { src: animal.src, alt: name, width: animal.width, height: animal.height })),
     el("h3", { textContent: name }),
     el("dl", {},

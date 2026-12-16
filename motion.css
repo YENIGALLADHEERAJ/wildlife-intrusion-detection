@@ -15,23 +15,6 @@ html.lenis-on { scroll-behavior: auto; }
 .progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--lime); transform: scaleX(0); transform-origin: left; }
 .bar nav button { justify-self: stretch; padding: 12px; font-size: 0.9rem; justify-content: flex-start; min-height: 44px; }
 
-/* Intro film */
-.film { position: fixed; inset: 0; z-index: 40; background: var(--deep); color: var(--ice); display: grid; place-items: center; text-align: center; }
-.film[hidden] { display: none; }
-.film .skip-film { position: absolute; top: 16px; right: 16px; z-index: 2; }
-.intro-stage { position: absolute; inset: 72px 16px 24px; display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto; grid-template-columns: minmax(0, 1fr); gap: 16px; justify-items: center; }
-#intro-dots { width: min(900px, 100%); height: 100%; min-height: 0; }
-#intro-cap { font: italic 400 clamp(1.3rem, 2.6vw, 2rem) var(--text); min-height: 1.6em; }
-.axis { position: relative; width: min(720px, 100%); display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgb(197 212 232 / 0.3); padding-top: 12px; font-weight: 700; font-size: 0.85rem; color: rgb(197 212 232 / 0.4); }
-.axis li.on { color: var(--lime); }
-.axis .head { position: absolute; left: 0; right: 0; top: -2px; height: 3px; background: var(--lime); transform: scaleX(0); transform-origin: left; }
-.clock { font: 700 clamp(2.5rem, 6vw, 4.5rem) var(--head); font-variant-numeric: tabular-nums; line-height: 1; }
-.clock small { display: block; font: 400 0.9rem var(--text); color: var(--mist); margin-top: 4px; }
-#intro-end { visibility: hidden; display: grid; justify-items: center; gap: 24px; padding: 16px; }
-#intro-end p { font: 700 clamp(2.5rem, 7vw, 6rem) var(--head); text-transform: uppercase; letter-spacing: -0.04em; line-height: 1; }
-.rise { display: inline-block; overflow: clip; vertical-align: top; padding-block: 0.04em; }
-.rise span { display: inline-block; }
-
 /* Big claims */
 .claims { width: min(1240px, 100% - 32px); margin-inline: auto; padding-block: clamp(32px, 6vw, 80px); }
 .claim { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 32px; align-items: center; padding-block: clamp(32px, 6vw, 72px); border-top: 1px solid var(--line); }
@@ -143,3 +126,80 @@ html.lenis-on { scroll-behavior: auto; }
   .how-grid { grid-template-columns: minmax(0, 1fr); }
   .step { opacity: 1; min-height: 0; padding-block: 32px; }
 }
+
+/* Upload box */
+.upload { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 32px; padding: 20px; border: 2px dashed rgb(15 49 99 / 0.3); border-radius: var(--radius); background: var(--paper); }
+.upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.upload label { border-color: var(--navy); }
+.upload input:focus-visible + label { outline: 3px solid var(--alarm); outline-offset: 2px; }
+.upload input:disabled + label { opacity: 0.5; cursor: progress; }
+#upload-status { font-weight: 700; }
+.upload .privacy { flex-basis: 100%; max-width: none; font-size: 0.85rem; color: var(--slate); }
+.upload + .console { margin-top: 24px; }
+
+/* ---- Sizes and spacing matched to the reference design ---- */
+:root { --head: "Stack Sans Text", "Segoe UI", sans-serif; --gutter: 4vw; }
+body { font-size: 17px; line-height: 1.55; background: var(--cream); }
+/* faint column rules, six across, over the whole page */
+body::after { content: ""; position: fixed; inset: 0 var(--gutter); z-index: 3; pointer-events: none;
+  background-image: linear-gradient(90deg, rgb(127 150 170 / 0.09) 1px, transparent 1px); background-size: calc(100% / 6) 100%; border-right: 1px solid rgb(127 150 170 / 0.09); }
+
+.bar { width: min(558px, 100% - 24px); top: 13px; min-height: 50px; }
+.bar button, .bar .go { min-height: 50px; font-size: 12.5px; letter-spacing: 0.06em; padding-inline: 18px; }
+
+h1 { font-size: clamp(2.75rem, 6.4vw, 7.5rem); line-height: 0.88; letter-spacing: -0.05em; }
+.mark { width: clamp(72px, 8vw, 116px); }
+.word { font-size: clamp(2rem, 4.2vw, 3.75rem); letter-spacing: -0.045em; }
+.hero-copy { gap: 14px; }
+.hero-copy > p:not(.word) { font-size: clamp(1.05rem, 1.3vw, 1.35rem); line-height: 1.55; margin-top: 4px; }
+.actions { gap: 10px; margin-top: 8px; }
+.hero { min-height: 100svh; height: 100svh; }
+.hero-copy { padding-block: 76px 32px; }
+@media (max-height: 700px) { .mark { display: none; } h1 { font-size: clamp(2.5rem, 10vh, 5rem); } }
+.button { min-height: 50px; padding: 0 22px; font-size: 13.5px; letter-spacing: 0.01em; }
+
+.intro { padding: 140px var(--gutter); }
+.intro p { max-width: 710px; font-size: clamp(1.5rem, 2.4vw, 2.2rem); font-weight: 300; line-height: 1.25; letter-spacing: -0.01em; }
+
+.claims { width: auto; padding: 110px var(--gutter) 140px; }
+.kicker { font-size: 0.89rem; font-weight: 500; color: var(--slate); margin-bottom: 18px; }
+.navy .kicker { color: var(--mist); }
+.stmt { font-size: clamp(1.3rem, 1.85vw, 1.65rem); line-height: 1.05; letter-spacing: -0.035em; margin-bottom: 56px; }
+.claim { grid-template-columns: minmax(0, 1fr) 230px; padding-block: 30px; min-height: 291px; }
+.claim p { font-size: clamp(2.2rem, 5.6vw, 6rem); line-height: 0.92; letter-spacing: -0.045em; max-width: 17ch; }
+.claim p span { font-style: italic; }
+.claim small { font-size: 13px; font-weight: 500; margin-top: 16px; }
+.claim figure img { max-height: 230px; }
+
+.marquee { margin-bottom: 0; }
+.marquee li { font-size: clamp(1.75rem, 3.35vw, 3rem); letter-spacing: -0.035em; line-height: 1; padding-block: 22px; }
+
+.how { margin: 0; padding: 160px var(--gutter) 0; }
+.how h2, .animals h2, .replay h2, .results > h2 { font-size: clamp(2.6rem, 6.4vw, 7rem); line-height: 0.9; letter-spacing: -0.045em; }
+.how h2 { max-width: 13ch; }
+.how .sub { font-size: clamp(1.1rem, 1.7vw, 1.53rem); font-weight: 300; line-height: 1.4; color: var(--ice); }
+.step h3 { font-size: clamp(3rem, 6.2vw, 6.5rem); line-height: 0.86; letter-spacing: -0.04em; }
+.step p { font-size: 18.4px; line-height: 1.5; margin-top: 20px; }
+.facts b { font-size: 48px; letter-spacing: -0.04em; }
+
+.cards { grid-auto-columns: min(84vw, 400px); gap: 24px; }
+.card { padding: 0 22px; box-shadow: 0 1px 0 rgb(15 49 99 / 0.06), 0 22px 44px -30px rgb(15 49 99 / 0.35); }
+.card header { padding-block: 18px 12px; }
+.card footer { margin-inline: -22px; margin-bottom: 0; }
+.plate { height: 216px; margin-block: 0 10px; background-size: 18px 18px; }
+.card h3 { font-size: 33.6px; line-height: 0.95; letter-spacing: -0.03em; }
+.card dl { font-size: 1rem; }
+
+.replay, .results { width: auto; padding-inline: var(--gutter); }
+footer { padding-inline: var(--gutter); }
+
+@media (max-width: 960px) {
+  :root { --gutter: 16px; }
+  body::after { display: none; }
+  .claim { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .how { padding-top: 96px; }
+}
+
+/* Things that start enlarged or scattered for an animation must not widen the page. */
+.results, .proof { overflow-x: clip; }
+html { overflow-x: clip; }
